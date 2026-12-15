@@ -6,6 +6,8 @@ Monitor Dell PowerEdge servers with iDRAC 7 or 8 in Home Assistant over IPMI.
 Each server becomes an MQTT device with temperatures, fan speeds, power and
 hardware health. Optional controls manage cooling and server power.
 
+[![Add iDRAC Controller to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fsam2kb%2Fha-idrac-controller)
+
 [Screenshots](#screenshots) · [Install](#install) · [Setup](#setup) · [Sensors](#sensors) ·
 [Controls](#controls) · [Troubleshooting](ha-idrac-controller/README.md#troubleshooting) ·
 [Reference](docs/reference.md) · [Changelog](ha-idrac-controller/CHANGELOG.md)
@@ -20,20 +22,18 @@ Select a screenshot to view it full size.
 
 ## Install
 
-[![Add repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fsam2kb%2Fha-idrac-controller)
-
 You need iDRAC 7/8 with IPMI over LAN enabled, an iDRAC Administrator account,
 network access from Home Assistant to UDP 623, and an MQTT broker such as Mosquitto.
 iDRAC 9 and newer are outside this app's scope.
 
-1. In Home Assistant, open Settings, then Apps, then Install app.
-2. Open the three-dot menu, choose Repositories, and add:
+1. Click **Add iDRAC Controller to Home Assistant** above and confirm **Add**.
+   To add it manually, open **Settings > Apps > Install app > Repositories** and enter:
 
    ```
    https://github.com/sam2kb/ha-idrac-controller
    ```
 
-3. Install HA iDRAC Controller.
+2. Install HA iDRAC Controller.
 
 Home Assistant downloads a prebuilt image for amd64 or aarch64.
 
