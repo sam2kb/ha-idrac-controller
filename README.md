@@ -112,6 +112,10 @@ Home Assistant uses the version in `config.yaml`; registry credentials are not
 needed for public images. On the first publication, set the GitHub package's
 visibility to Public in its package settings.
 
+Release notes describe what changed for users. Keep test counts, validation
+results and build-check summaries out of GitHub release notes, the changelog
+and other public pages. Put that evidence in the development handoff or CI.
+
 ## Credits
 
 Based on [Aesgarth/HA-iDRAC](https://github.com/Aesgarth/HA-iDRAC).
