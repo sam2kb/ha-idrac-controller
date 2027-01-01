@@ -1,4 +1,4 @@
-## Unreleased
+## 1.1.5 - 2027-01-01
 
 - Treat a zero system watt reading as unknown while the server is on, and use the Dell instantaneous reading when the SDR value is zero. iDRAC can report 0 W on a running server when a PSU input is lost. Zero standby power while off is unchanged.
 
