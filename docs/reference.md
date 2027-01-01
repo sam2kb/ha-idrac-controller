@@ -57,6 +57,11 @@ headroom. Capacity used is the displayed current power divided by that reference
 The ordinary SDR reading may be rounded and is never used to construct the
 reference. PSU nameplate ratings and warning/failure thresholds are separate.
 The app never treats an arbitrary board or PSU watt sensor as total server power.
+While the chassis is on, a zero system watt reading is treated as unknown: a
+running server cannot draw 0 W, and iDRAC can report zero on `Pwr Consumption`
+when a PSU input is lost. A zero SDR watt reading does not block a non-zero
+Dell instantaneous reading; when both are zero, power stays unknown. Zero
+standby power while the server is off remains valid.
 
 Independent Dell reads supply total watts even without a recognised system SDR
 label. Optional details refresh at most once a minute, after cooling control:

@@ -629,6 +629,43 @@ def test_worker_reads_total_power_with_unfamiliar_sdr_labels(make_worker):
     item.ipmi.apply_user_fan_control_profile.assert_not_called()
 
 
+def test_zero_watt_reading_while_on_is_unknown_and_logged_once(make_worker):
+    item = make_worker(fan_control_enabled=False)
+    item.ipmi.retrieve_power_sdr_raw.return_value = "Pwr Consumption | 77h | ok | 7.1 | 0 Watts"
+    item.ipmi.retrieve_power_details_raw.return_value = (
+        "Instantaneous power: 0 W\nSystem Instantaneous Headroom: 0 W")
+    run_cycles(item, 2)
+    status = main.ALL_SERVERS_STATUS[item.alias]
+    assert status["power_consumption_watts"] is None
+    assert status["power_capacity_watts"] is None
+    warnings = [call for call in item._log.call_args_list
+                if call.args[0] == "warning" and "0 W" in call.args[1]]
+    assert len(warnings) == 1
+
+
+def test_zero_sdr_watts_uses_nonzero_dell_instantaneous_reading(make_worker):
+    item = make_worker(fan_control_enabled=False)
+    item.ipmi.retrieve_power_sdr_raw.return_value = "Pwr Consumption | 77h | ok | 7.1 | 0 Watts"
+    item.ipmi.retrieve_power_details_raw.return_value = (
+        "Instantaneous power: 83 W\nSystem Instantaneous Headroom: 817 W")
+    run_cycles(item)
+    status = main.ALL_SERVERS_STATUS[item.alias]
+    assert status["power_consumption_watts"] == 83
+    assert status["power_capacity_watts"] == 900
+
+
+def test_zero_watt_standby_reading_while_off_is_kept(make_worker):
+    item = make_worker(fan_control_enabled=False)
+    item.ipmi.get_chassis_power_state.return_value = False
+    item.ipmi.retrieve_power_sdr_raw.return_value = "Pwr Consumption | 77h | ok | 7.1 | 0 Watts"
+    item.ipmi.retrieve_power_details_raw.return_value = (
+        "Instantaneous power: 0 W\nSystem Instantaneous Headroom: 0 W")
+    run_cycles(item)
+    status = main.ALL_SERVERS_STATUS[item.alias]
+    assert status["server_power"] == "Off"
+    assert status["power_consumption_watts"] == 0
+
+
 def test_all_available_extra_readings_publish_and_failures_clear_availability(make_worker):
     import json
     item = make_worker(fan_control_enabled=False, include_advanced_diagnostics=True)

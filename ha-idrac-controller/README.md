@@ -86,10 +86,12 @@ Server power comes from IPMI chassis status. While off, host temperatures and
 fan RPM clear; reported inlet temperature and standby power remain available.
 An unreadable spare battery slot does not create a new entity.
 
-Unavailable or unrecognised readings stay Unknown. Batteries have health and,
-when reported with advanced diagnostics enabled, voltage; no charge percentage
-is estimated. An unreported exhaust sensor stays unknown. Target fan speed is
-unknown when the app is not setting a manual percentage.
+Unavailable or unrecognised readings stay Unknown. A zero total-power reading
+while the server is on is also shown as Unknown; zero standby power is kept
+while it is off. Batteries have health and, when reported with advanced
+diagnostics enabled, voltage; no charge percentage is estimated. An unreported
+exhaust sensor stays unknown. Target fan speed is unknown when the app is not
+setting a manual percentage.
 
 Temperatures and thresholds use °C. HA can convert the display: select °C in each
 temperature entity's settings if needed. Existing core unique IDs are preserved;

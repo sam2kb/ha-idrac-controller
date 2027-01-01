@@ -1,3 +1,7 @@
+## Unreleased
+
+- Treat a zero system watt reading as unknown while the server is on, and use the Dell instantaneous reading when the SDR value is zero. iDRAC can report 0 W on a running server when a PSU input is lost. Zero standby power while off is unchanged.
+
 ## 1.1.4 - 2026-10-20
 
 - Stop MQTT reconnects when a server worker exits, including when the broker is already offline. Publish offline availability before disconnect when connected and stop accepting power commands before cleanup.

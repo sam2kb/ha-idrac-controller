@@ -74,6 +74,7 @@ class ServerWorker:
         self._intrusion_seen = False
         self._power_details = {}
         self._next_power_details = 0.0
+        self._zero_power_warned = False
         self._next_mqtt_attempt = 0.0
         self._mqtt_configured = False
         self._pcie_response_disabled = False
@@ -351,8 +352,14 @@ class ServerWorker:
             batteries = self.ipmi.parse_battery_status(power_sdr_data)
             intrusion = self.ipmi.parse_intrusion_status(power_sdr_data)
             self._refresh_power_details(power_sdr_data)
-            if power is None:
-                power = self._power_details.get("instantaneous_watts")
+            reported_power = power
+            power = self._resolve_power_reading(power, power_state)
+            if power_state is True and power is None and reported_power == 0:
+                if not self._zero_power_warned:
+                    self._log("warning", "iDRAC reports 0 W while the server is on; leaving power unknown.")
+                    self._zero_power_warned = True
+            elif power not in (None, 0):
+                self._zero_power_warned = False
             readings = self._additional_readings(power_sdr_data, raw_temp_data, raw_fan_data)
             self._update_status(temps, fans, power, psu_statuses, target_fan_speed, batteries, intrusion, readings)
             self._sleep(max(0.1, self.global_opts["check_interval_seconds"] - (time.time() - start_time)))
@@ -390,6 +397,22 @@ class ServerWorker:
         if "reading_watts" not in details and reading is not None:
             details["reading_watts"] = reading
         self._power_details = details
+
+    def _resolve_power_reading(self, sdr_power, power_state):
+        """Use a usable watt reading and reject zero for a running server.
+
+        iDRAC8 can report Pwr Consumption as 0 W with status ok when one PSU
+        input is lost. A running server cannot draw 0 W, so a zero SDR value
+        does not block the Dell instantaneous reading. If neither source has
+        a usable value, keep power unknown. Zero remains valid while off.
+        """
+        if power_state is True and sdr_power == 0:
+            sdr_power = None
+        if sdr_power is None:
+            sdr_power = self._power_details.get("instantaneous_watts")
+        if power_state is True and sdr_power == 0:
+            return None
+        return sdr_power
 
     def _reconcile_extra_discovery(self, slug, metadata):
         """Reconcile our retained fan identities and optional diagnostics."""
